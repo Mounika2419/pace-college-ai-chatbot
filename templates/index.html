@@ -1,0 +1,787 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PACE College AI Assistant</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #202b3c;
+}
+
+/* HEADER */
+header {
+    background: #102c54;
+    color: white;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 22px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #ffbd59;
+}
+
+/* HERO */
+.hero {
+    min-height: 390px;
+    padding: 75px 8%;
+    background: linear-gradient(120deg, #12335f, #2878a9);
+    color: white;
+    display: flex;
+    align-items: center;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 18px;
+}
+
+.hero p {
+    font-size: 17px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.hero-button {
+    display: inline-block;
+    background: #ffad42;
+    color: #172b45;
+    padding: 13px 24px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* INFORMATION SECTION */
+.section {
+    padding: 55px 8%;
+    text-align: center;
+}
+
+.section h2 {
+    font-size: 29px;
+    margin-bottom: 12px;
+    color: #102c54;
+}
+
+.section-description {
+    color: #68778b;
+    margin-bottom: 30px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.info-card {
+    background: white;
+    padding: 27px 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+    text-align: left;
+}
+
+.info-card .emoji {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.info-card h3 {
+    color: #173b68;
+    margin-bottom: 10px;
+}
+
+.info-card p {
+    color: #68778b;
+    line-height: 1.6;
+}
+
+/* ABOUT */
+.about {
+    background: white;
+    padding: 45px 8%;
+    text-align: center;
+}
+
+.about p {
+    max-width: 800px;
+    margin: 15px auto 0;
+    line-height: 1.8;
+    color: #68778b;
+}
+
+/* FOOTER */
+footer {
+    background: #102c54;
+    color: white;
+    text-align: center;
+    padding: 22px;
+    margin-top: 20px;
+}
+
+/* FLOATING ASSISTANT */
+.assistant-container {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.greeting {
+    background: white;
+    color: #183657;
+    padding: 12px 17px;
+    border-radius: 18px 18px 3px 18px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.15);
+    margin-bottom: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.avatar-button {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 4px solid #ffad42;
+    background: white;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.2);
+    padding: 0;
+}
+
+.avatar-button svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* CHAT WINDOW */
+.chat-window {
+    display: none;
+    width: 350px;
+    height: 500px;
+    max-height: 75vh;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.22);
+    overflow: hidden;
+    margin-bottom: 14px;
+    flex-direction: column;
+}
+
+.chat-header {
+    background: #153c68;
+    color: white;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-header h3 {
+    font-size: 17px;
+}
+
+.chat-header p {
+    font-size: 12px;
+    margin-top: 5px;
+    color: #dce9f7;
+}
+
+.close-chat {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.chat-settings {
+    padding: 10px;
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+.chat-settings select {
+    width: 50%;
+    padding: 8px;
+    border: 1px solid #d5dce5;
+    border-radius: 6px;
+    outline: none;
+    font-size: 12px;
+}
+
+.chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 13px;
+    background: #f6f8fc;
+}
+
+.message {
+    margin-bottom: 13px;
+    display: flex;
+}
+
+.message.user {
+    justify-content: flex-end;
+}
+
+.message.bot {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    max-width: 85%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.message.user .message-bubble {
+    background: #1d5e9b;
+    color: white;
+    border-bottom-right-radius: 3px;
+}
+
+.message.bot .message-bubble {
+    background: white;
+    color: #26364b;
+    border: 1px solid #e5e9ef;
+    border-bottom-left-radius: 3px;
+}
+
+.chat-form {
+    padding: 11px;
+    background: white;
+    border-top: 1px solid #eee;
+}
+
+.input-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.input-row input {
+    min-width: 0;
+    flex: 1;
+    padding: 11px;
+    border: 1px solid #d5dce5;
+    border-radius: 7px;
+    outline: none;
+    font-size: 13px;
+}
+
+.input-row input:focus {
+    border-color: #2878a9;
+}
+
+.mic-button {
+    border: none;
+    background: #fff0d9;
+    padding: 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 19px;
+}
+
+.mic-button.listening {
+    background: #ffe0e0;
+}
+
+.send-button {
+    background: #1d5e9b;
+    color: white;
+    border: none;
+    padding: 11px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.clear-button {
+    width: 100%;
+    margin-top: 8px;
+    padding: 7px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.clear-button:hover {
+    color: #d33;
+}
+
+/* RESPONSIVE */
+@media (max-width: 750px) {
+    nav {
+        width: 100%;
+    }
+
+    nav a {
+        margin: 0 10px 0 0;
+    }
+
+    .hero h1 {
+        font-size: 31px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .chat-window {
+        width: min(350px, calc(100vw - 30px));
+        height: 470px;
+    }
+
+    .assistant-container {
+        right: 15px;
+        bottom: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="logo">PACE INSTITUTE</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#academics">Academics</a>
+        <a href="#admissions">Admissions</a>
+        <a href="#about">About</a>
+    </nav>
+</header>
+
+<!-- HERO SECTION -->
+<section class="hero" id="home">
+    <div class="hero-content">
+        <h1>Welcome to PACE Institute of Technology and Sciences</h1>
+
+        <p>
+            Empowering students through quality education,
+            innovation, technology and excellence.
+            Explore our college information and get instant
+            answers with our AI College Assistant.
+        </p>
+
+        <a href="#admissions" class="hero-button"
+           onclick="openAssistant(); return false;">
+            Ask College AI →
+        </a>
+    </div>
+</section>
+
+<!-- INFORMATION CARDS -->
+<section class="section" id="academics">
+    <h2>Explore Our College</h2>
+    <p class="section-description">
+        Find information about different facilities and services.
+    </p>
+
+    <div class="cards">
+
+        <div class="info-card">
+            <div class="emoji">🎓</div>
+            <h3>Admissions</h3>
+            <p>Get information about admission procedures and eligibility.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="emoji">📚</div>
+            <h3>Academics</h3>
+            <p>Explore courses, departments and academic information.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="emoji">💼</div>
+            <h3>Placements</h3>
+            <p>Learn about placement opportunities and career support.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="emoji">🏆</div>
+            <h3>Scholarships</h3>
+            <p>Find information about scholarship opportunities.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="emoji">🏠</div>
+            <h3>Hostel</h3>
+            <p>Get details about hostel facilities and accommodation.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="emoji">💰</div>
+            <h3>Fees</h3>
+            <p>Ask questions about college fees and related details.</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+    <h2>About Our College</h2>
+    <p>
+        PACE Institute of Technology and Sciences provides
+        opportunities for students to learn, develop skills
+        and build successful careers through education and innovation.
+    </p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <p>© 2026 PACE Institute of Technology and Sciences</p>
+</footer>
+
+<!-- FLOATING AI ASSISTANT -->
+<div class="assistant-container">
+
+    <div class="greeting" id="greeting"
+         onclick="openAssistant()">
+        👋 Hi! May I help you?
+    </div>
+
+    <!-- CHAT WINDOW -->
+    <div class="chat-window" id="chatWindow">
+
+        <div class="chat-header">
+            <div>
+                <h3>PACE AI Assistant</h3>
+                <p>● Online | Here to help you</p>
+            </div>
+
+            <button class="close-chat"
+                    onclick="closeAssistant()">×</button>
+        </div>
+
+        <!-- COLLEGE AND CATEGORY -->
+        <div class="chat-settings">
+
+            <select name="college" id="collegeSelect"
+                    form="chatForm">
+                {% for college in colleges %}
+                <option value="{{ college }}"
+                    {% if college == selected_college %}selected{% endif %}>
+                    {{ college }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <select name="category" id="categorySelect"
+                    form="chatForm">
+                <option value="">All Categories</option>
+            </select>
+
+        </div>
+
+        <!-- CHAT MESSAGES -->
+        <div class="chat-area" id="chatArea">
+
+            {% if chat_history %}
+                {% for message in chat_history %}
+
+                <div class="message {{ message.role }}">
+                    <div class="message-bubble">
+                        {{ message.message }}
+                    </div>
+                </div>
+
+                {% endfor %}
+            {% else %}
+
+                <div class="message bot">
+                    <div class="message-bubble">
+                        Hello! 👋 Welcome to PACE College.
+
+                        I am your AI assistant.
+                        Ask me anything about admissions,
+                        courses, fees, scholarships and more!
+                    </div>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- MESSAGE INPUT FORM -->
+        <form method="POST" id="chatForm" class="chat-form">
+
+            <input type="hidden" name="action" value="send">
+
+            <div class="input-row">
+
+                <input
+                    type="text"
+                    name="question"
+                    id="questionInput"
+                    placeholder="Type your question..."
+                    autocomplete="off"
+                    required
+                >
+
+                <!-- MICROPHONE BUTTON -->
+                <button
+                    type="button"
+                    class="mic-button"
+                    id="micButton"
+                    onclick="startVoiceInput()"
+                    title="Speak your question">
+                    🎤
+                </button>
+
+                <button type="submit" class="send-button">
+                    Send
+                </button>
+
+            </div>
+
+        </form>
+
+        <!-- CLEAR CHAT FORM -->
+        <form method="POST">
+            <input type="hidden" name="action" value="clear">
+
+            <button type="submit"
+                    class="clear-button"
+                    formnovalidate>
+                Clear Conversation
+            </button>
+        </form>
+
+    </div>
+
+    <!-- FEMALE ASSISTANT AVATAR -->
+    <button class="avatar-button"
+            id="avatarButton"
+            onclick="openAssistant()"
+            title="Open PACE AI Assistant">
+
+        <svg viewBox="0 0 100 100"
+             xmlns="http://www.w3.org/2000/svg">
+
+            <rect width="100" height="100" fill="#fff7eb"/>
+
+            <!-- HAIR -->
+            <path d="M18 48 Q12 8 50 8 Q90 8 83 55
+                     L77 75 L22 75 Z"
+                  fill="#34251e"/>
+
+            <!-- FACE -->
+            <ellipse cx="50" cy="43" rx="25" ry="30"
+                     fill="#eab995"/>
+
+            <!-- HAIR TOP -->
+            <path d="M25 36 Q20 5 52 12
+                     Q77 11 76 39
+                     Q64 25 51 25
+                     Q38 24 25 36"
+                  fill="#34251e"/>
+
+            <!-- GLASSES -->
+            <circle cx="40" cy="43" r="9"
+                    fill="none" stroke="#242424" stroke-width="2.5"/>
+
+            <circle cx="61" cy="43" r="9"
+                    fill="none" stroke="#242424" stroke-width="2.5"/>
+
+            <path d="M49 43 L52 43"
+                  stroke="#242424" stroke-width="2.5"/>
+
+            <!-- EYES -->
+            <circle cx="40" cy="43" r="2" fill="#242424"/>
+            <circle cx="61" cy="43" r="2" fill="#242424"/>
+
+            <!-- SMILE -->
+            <path d="M43 58 Q51 65 59 58"
+                  fill="none" stroke="#9b4e42"
+                  stroke-width="2.5" stroke-linecap="round"/>
+
+            <!-- NECK -->
+            <rect x="43" y="69" width="14" height="12"
+                  fill="#eab995"/>
+
+            <!-- BLAZER -->
+            <path d="M15 100 Q17 76 40 76
+                     L50 86 L61 76
+                     Q85 76 88 100 Z"
+                  fill="#183c68"/>
+
+            <!-- SHIRT -->
+            <path d="M40 76 L50 88 L61 76
+                     L56 100 L44 100 Z"
+                  fill="white"/>
+
+        </svg>
+
+    </button>
+
+</div>
+
+<script>
+/* CHAT WINDOW OPEN AND CLOSE */
+
+function openAssistant() {
+    document.getElementById("chatWindow").style.display = "flex";
+    document.getElementById("greeting").style.display = "none";
+
+    setTimeout(function () {
+        document.getElementById("questionInput").focus();
+    }, 100);
+}
+
+function closeAssistant() {
+    document.getElementById("chatWindow").style.display = "none";
+    document.getElementById("greeting").style.display = "block";
+}
+
+/* COLLEGE AND CATEGORY DROPDOWNS */
+
+const categoriesData = {{ categories_by_college | tojson }};
+const selectedCollege = {{ selected_college | tojson }};
+const selectedCategory = {{ selected_category | tojson }};
+
+function loadCategories(collegeName) {
+    const categorySelect = document.getElementById("categorySelect");
+
+    categorySelect.innerHTML = "";
+
+    const allOption = document.createElement("option");
+    allOption.value = "";
+    allOption.textContent = "All Categories";
+    categorySelect.appendChild(allOption);
+
+    let categories = categoriesData[collegeName] || [];
+
+    categories.forEach(function(category) {
+        const option = document.createElement("option");
+
+        option.value = category;
+        option.textContent = category;
+
+        if (category === selectedCategory) {
+            option.selected = true;
+        }
+
+        categorySelect.appendChild(option);
+    });
+}
+
+document.getElementById("collegeSelect").addEventListener("change", function() {
+    loadCategories(this.value);
+});
+
+loadCategories(selectedCollege);
+
+/* VOICE INPUT */
+
+function startVoiceInput() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert(
+            "Voice recognition is not supported in this browser. Please use Google Chrome."
+        );
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    const micButton = document.getElementById("micButton");
+    const questionInput = document.getElementById("questionInput");
+
+    recognition.onstart = function() {
+        micButton.innerText = "🔴";
+        micButton.classList.add("listening");
+        micButton.title = "Listening...";
+    };
+
+    recognition.onresult = function(event) {
+        const spokenText = event.results[0][0].transcript;
+
+        questionInput.value = spokenText;
+        questionInput.focus();
+    };
+
+    recognition.onerror = function(event) {
+        alert("Voice recognition error: " + event.error);
+    };
+
+    recognition.onend = function() {
+        micButton.innerText = "🎤";
+        micButton.classList.remove("listening");
+        micButton.title = "Speak your question";
+    };
+
+    recognition.start();
+}
+
+/* KEEP CHAT WINDOW OPEN AFTER SENDING A MESSAGE */
+
+{% if chat_history %}
+openAssistant();
+{% endif %}
+
+/* AUTOMATICALLY SCROLL TO LATEST MESSAGE */
+
+const chatArea = document.getElementById("chatArea");
+
+chatArea.scrollTop = chatArea.scrollHeight;
+</script>
+
+</body>
+</html>
